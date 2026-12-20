@@ -2,6 +2,8 @@
 import './env.js'; // must be first: loads .env (SMTP settings) before other modules read process.env
 import express from 'express';
 import crypto from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { db, migrateFromJson } from './db.js';
 import { effectivePerms, memberPerms, normalizePerms, deniedChanges } from '../shared/perms.js';
 import { sendOtpMail } from './mailer.js';
@@ -447,6 +449,14 @@ app.delete('/api/users/:id', auth, requireSuper, (req, res) => {
   q.deleteUser.run(id); // cascades to project_members
   dropSessions(id);
   res.json({ ok: true });
+});
+
+// ---------- frontend (built by `npm run build` into dist/) ----------
+// Serves the React app on the same port as the API, so one hostname/tunnel works.
+const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
+app.use(express.static(DIST));
+app.get(/^\/(?!api\/).*/, (req, res, next) => {
+  res.sendFile(path.join(DIST, 'index.html'), (err) => (err ? next() : undefined));
 });
 
 const HOST = process.env.API_HOST || '192.168.1.21';

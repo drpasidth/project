@@ -5,6 +5,7 @@ import ProjectList from './pages/ProjectList.jsx';
 import Workspace from './pages/Workspace.jsx';
 import Users from './pages/Users.jsx';
 import Account from './pages/Account.jsx';
+import Manual from './pages/Manual.jsx';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -55,6 +56,9 @@ export default function App() {
               ผู้ใช้
             </button>
           )}
+          <button className={page.name === 'manual' ? 'active' : ''} onClick={() => go('manual')}>
+            คู่มือการใช้งาน
+          </button>
           <button className={page.name === 'account' ? 'active' : ''} onClick={() => go('account')}>
             บัญชีของฉัน
           </button>
@@ -69,6 +73,7 @@ export default function App() {
         )}
         {page.name === 'users' && user.role === 'superuser' && <Users />}
         {page.name === 'account' && <Account />}
+        {page.name === 'manual' && <Manual />}
       </main>
     </div>
   );
